@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Human-Anchored AIQ is a proposal for mapping a defined AI performance factor into a bounded, readable scale anchored to an average-human baseline.">
+  <meta name="keywords" content="AIQ, Human-Anchored AIQ, Artificial Intelligence Quotient, AI capability scale, intelligence quotient, logarithmic scale">
+  <title>Human-Anchored AIQ</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Human-Anchored AIQ",
+      "alternativeHeadline": "Human-Anchored Artificial Intelligence Quotient",
+      "description": "A proposal for mapping a defined AI performance factor into a bounded, readable scale anchored to an average-human baseline.",
+      "abstract": "Human-Anchored AIQ maps a performance factor F relative to a defined average-human baseline into a bounded 0 to 200 scale. The intended range is above 100. AIQ 100 is the defined average-human baseline, AIQ 125 is hundredfold baseline performance, AIQ 150 is one-million-fold baseline performance, and AIQ 200 is the upper mathematical horizon as F tends to infinity.",
+      "mathExpression": "z = log10(F); AIQ = 100 + 100z / (6 + |z|)"
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --paper: #ffffff;
+      --ink: #171c2a;
+      --muted: #5b6678;
+      --line: #d8dee9;
+      --soft: #f0f3f7;
+      --nav: #111827;
+      --nav-muted: #cbd5e1;
+      --teal: #0f766e;
+      --blue: #2357d6;
+      --amber: #a16207;
+      --red: #a64b4b;
+      --shadow: 0 12px 34px rgba(23, 28, 42, 0.08);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 18px;
+      background: var(--nav);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+    }
+
+    .brand strong {
+      font-size: 19px;
+      line-height: 1.1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--nav-muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav-button {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f2f6ff;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-button:hover,
+    .nav-button[aria-current="page"] {
+      border-color: rgba(45, 212, 191, 0.58);
+      background: rgba(20, 184, 166, 0.16);
+    }
+
+    .nav-foot {
+      margin-top: auto;
+      color: var(--nav-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    main {
+      min-width: 0;
+      padding: clamp(20px, 3vw, 52px);
+    }
+
+    .page {
+      display: none;
+      max-width: min(1760px, 100%);
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .paper {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section {
+      padding: 24px 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .section.compact {
+      padding-top: 22px;
+      padding-bottom: 22px;
+    }
+
+    .page-head {
+      display: grid;
+      gap: 10px;
+      max-width: 1050px;
+    }
+
+    .kicker {
+      margin: 0;
+      color: var(--teal);
+      font-size: clamp(13px, 0.9vw, 15px);
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(24px, 2.4vw, 31px);
+      line-height: 1.16;
+      letter-spacing: 0;
+      max-width: 1050px;
+    }
+
+    h2 {
+      font-size: clamp(18px, 1.7vw, 22px);
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 1050px;
+    }
+
+    .text {
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .essay {
+      max-width: 1050px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .essay p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .essay strong {
+      color: var(--ink);
+    }
+
+    #overview .page-head,
+    #overview .essay,
+    #overview h1,
+    #overview .lede {
+      max-width: 1050px;
+    }
+
+    .conclusion-flow {
+      max-width: 1050px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .core-reading-card {
+      position: static;
+      top: auto;
+      width: fit-content;
+      max-width: 100%;
+      height: auto;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      color: var(--ink);
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+      align-self: start;
+      justify-self: start;
+    }
+
+    .core-reading-card h2 {
+      color: var(--ink);
+    }
+
+    .core-reading-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .core-reading-card li + li {
+      margin-top: 8px;
+    }
+
+    .compare {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow: hidden;
+    }
+
+    .compare-block {
+      padding: 18px;
+      display: grid;
+      gap: 8px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .compare-block + .compare-block {
+      border-left: 1px solid var(--line);
+    }
+
+    .compare-link:hover {
+      background: #f0fdfa;
+    }
+
+    .compare-link:focus-visible {
+      outline: 3px solid rgba(15, 118, 110, 0.35);
+      outline-offset: -3px;
+    }
+
+    .scale-grid {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .scale-cell {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .scale-head {
+      background: var(--soft);
+      color: #344056;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .scale-number {
+      text-align: center;
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 800;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+
+    .scale-cell:nth-last-child(-n + 3) {
+      border-bottom: 0;
+    }
+
+    .overview-table table {
+      min-width: 760px;
+      table-layout: fixed;
+    }
+
+    .overview-table col.side-col {
+      width: 45%;
+    }
+
+    .overview-table col.scale-col {
+      width: 10%;
+    }
+
+    .overview-table th,
+    .overview-table td {
+      text-align: left;
+      white-space: normal;
+      vertical-align: top;
+    }
+
+    .overview-table th {
+      font-size: 13px;
+      background: #eef2f7;
+    }
+
+    .overview-table thead th {
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .overview-table td.scale-score,
+    .overview-table td.empty-cell {
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .overview-table th.empty-head {
+      color: transparent;
+    }
+
+    .overview-table a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .overview-table a:hover {
+      color: var(--teal);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .overview-section-row td {
+      background: #f8fafc;
+      color: #344056;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: center !important;
+      text-transform: uppercase;
+    }
+
+    .scale-score {
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      text-align: center !important;
+    }
+
+    .formula-cell {
+      display: grid;
+      gap: 8px;
+    }
+
+    .empty-cell {
+      background: #ffffff;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .formula-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .formula-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .formula {
+      display: inline-block;
+      max-width: 100%;
+      border: 1px solid #b9ddd7;
+      border-radius: var(--radius);
+      background: #eef8f6;
+      color: #0b4f4a;
+      padding: 8px 10px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .formula.iq {
+      border-color: #c8d5f7;
+      background: #f0f4ff;
+      color: #1e3a8a;
+    }
+
+    .anchor-line {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .anchor {
+      border-left: 3px solid var(--line);
+      padding-left: 12px;
+      min-height: 74px;
+    }
+
+    .anchor.primary {
+      border-left-color: var(--teal);
+    }
+
+    .anchor.secondary {
+      opacity: 0.58;
+    }
+
+    .anchor b {
+      display: block;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .anchor span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .graph-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      overflow: hidden;
+    }
+
+    .graph-head {
+      padding: 16px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .graph-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 8px;
+      padding: 8px 18px 12px;
+      align-items: stretch;
+    }
+
+    .chart-wrap {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-height: 308px;
+    }
+
+    .stat-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .stat {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 9px;
+    }
+
+    .stat:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .stat b {
+      display: block;
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .graph-controls {
+      border-top: 1px solid var(--line);
+      padding: 12px 18px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 12px;
+      align-items: end;
+      background: #ffffff;
+    }
+
+    .control {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    label {
+      color: #344056;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 9px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 9px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .control-help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child,
+    th:last-child,
+    td:last-child {
+      text-align: left;
+    }
+
+    th {
+      background: var(--soft);
+      color: #344056;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .overview-table th,
+    .overview-table td {
+      white-space: normal;
+    }
+
+    .overview-table thead th:first-child,
+    .overview-table thead th:last-child,
+    .overview-table thead th {
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .overview-table tbody td:first-child,
+    .overview-table tbody td:last-child {
+      text-align: left;
+    }
+
+    .overview-table tbody td.scale-score,
+    .overview-table tbody td.empty-cell {
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .overview-table .overview-section-row td {
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .note {
+      border-left: 3px solid var(--teal);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: #fbfefd;
+      padding: 15px 16px;
+      color: #284d4b;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .note.amber {
+      border-left-color: var(--amber);
+      background: #fffdf8;
+      color: #5c4a21;
+    }
+
+    .pager {
+      border-top: 1px solid var(--line);
+      background: #fbfcff;
+      padding: 14px 34px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pager button {
+      min-width: 105px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .pager button:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    @media (max-width: 1050px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        padding: 16px;
+      }
+
+      nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .nav-foot {
+        margin-top: 0;
+      }
+
+      main {
+        padding: 16px;
+      }
+
+      .formula-row,
+      .grid-2,
+      .grid-3,
+      .compare,
+      .scale-grid,
+      .graph-body,
+      .note-row {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-block + .compare-block {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .scale-number {
+        text-align: left;
+        border-left: 0;
+        border-right: 0;
+        background: #ffffff;
+      }
+
+      .graph-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .graph-controls .control:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      nav,
+      .anchor-line,
+      .graph-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .section,
+      .pager {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .pager {
+        flex-direction: column;
+      }
+
+      .pager button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>Human-Anchored AIQ</strong>
+        <span>A compact proposal for AI capability relative to a defined average-human baseline.</span>
+      </div>
+      <nav aria-label="Pages">
+        <button class="nav-button" data-target="overview" aria-current="page">Overview</button>
+        <button class="nav-button" data-target="human-iq">Human IQ</button>
+        <button class="nav-button" data-target="aiq">Human-Anchored AIQ</button>
+        <button class="nav-button" data-target="conclusion">Conclusion</button>
+      </nav>
+      <p class="nav-foot">Version 0.1 proposal.</p>
+    </aside>
+
+    <main>
+      <article id="overview" class="page active">
+        <div class="paper">
+          <section class="section">
+            <div class="page-head">
+              <p class="kicker">Overview</p>
+              <h1>A familiar score for AI capability beyond the human baseline.</h1>
+              <p class="lede">A proposal for turning large AI-to-human performance factors into a compact, readable score.</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="essay">
+              <p>Human IQ is familiar. If someone says a person has an IQ of 120, 130, or 150, most readers do not know the exact percentile by heart, but they understand the direction: higher means further above the human average.</p>
+              <p>AI systems need a different kind of number. "Human-level" is useful only up to the point where a system is roughly comparable to a person. Once systems exceed humans by factors - ten times, one hundred times, or one million times a defined baseline - percentiles and ordinary IQ language stop being useful.</p>
+              <p>Human-Anchored AIQ is a proposal for that gap. It keeps the visible range familiar while changing what the number means. AIQ 100 means the defined average-human baseline. AIQ 150 means one million times that baseline. AIQ 200 is not a measured value; it is the upper mathematical horizon as the factor tends to infinity.</p>
+              <p>This is not a benchmark and not a test. AIQ only becomes meaningful after the performance factor F has been defined. Its purpose is communication: to turn very large AI-to-human factors into a compact score that people can read.</p>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="stack">
+              <p class="text">The comparison below keeps the visible score range familiar, but changes what the score is anchored to. Human IQ compares people inside a population. AIQ compares a system to a defined average-human baseline.</p>
+              <div class="table-wrap overview-table">
+                <table>
+                  <colgroup>
+                    <col class="side-col">
+                    <col class="scale-col">
+                    <col class="side-col">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th><a href="#human-iq" data-jump="human-iq">Human IQ</a></th>
+                      <th class="empty-head" aria-label="Shared score"></th>
+                      <th><a href="#aiq" data-jump="aiq">Human-Anchored AIQ</a></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="overview-section-row"><td colspan="3">Scale</td></tr>
+                    <tr>
+                      <td>Lower displayed edge. Included for completeness, not for practical high-end comparison.</td>
+                      <td class="scale-score">0</td>
+                      <td>Lower mathematical horizon. Included for completeness, not the intended use case.</td>
+                    </tr>
+                    <tr>
+                      <td>Average human score in the population model.</td>
+                      <td class="scale-score">100</td>
+                      <td>Defined average-human baseline: F = 1.</td>
+                    </tr>
+                    <tr>
+                      <td>Strong human score; clearly above average and roughly in the upper few percent.</td>
+                      <td class="scale-score">125</td>
+                      <td>Hundredfold baseline performance: F = 10^2.</td>
+                    </tr>
+                    <tr>
+                      <td>Extremely high human score; already deep in the upper tail.</td>
+                      <td class="scale-score">150</td>
+                      <td>One million times the defined human baseline: F = 10^6.</td>
+                    </tr>
+                    <tr>
+                      <td>Conceptual edge of practical human interpretation in a very large reference population.</td>
+                      <td class="scale-score">200</td>
+                      <td>Upper mathematical horizon as F tends to infinity.</td>
+                    </tr>
+
+                    <tr class="overview-section-row"><td colspan="3">Core Formula</td></tr>
+                    <tr>
+                      <td class="formula-cell">
+                        <span class="formula iq">IQ = 100 + 15z</span>
+                        <span>Here, z means standard deviations inside the human population.</span>
+                      </td>
+                      <td class="empty-cell"></td>
+                      <td class="formula-cell">
+                        <span class="formula">AIQ = 100 + 100z / (6 + |z|)</span>
+                        <span class="formula">where z = log10(F)</span>
+                        <span>Here, z means orders of magnitude relative to the defined human baseline.</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="note">The same score range is used for readability. The underlying meaning is different: IQ is population-relative; AIQ is factor-relative.</p>
+            </div>
+          </section>
+
+          <div class="pager">
+            <button data-step="-1">Previous</button>
+            <button data-step="1">Next</button>
+          </div>
+        </div>
+      </article>
+
+      <article id="human-iq" class="page">
+        <div class="paper">
+          <section class="section">
+            <div class="page-head">
+              <p class="kicker">Human IQ</p>
+              <h1>The familiar human reference scale.</h1>
+              <p class="lede">Human IQ shows how a score can make a person's position inside a population easy to read, even when the exact percentile is not obvious.</p>
+              <p class="text">In the common deviation-IQ model, 100 is the population mean and 15 points correspond to one standard deviation. A score such as 130 does not mean a 30 percent increase in intelligence; it means the score lies far above the mean inside a human distribution.</p>
+              <p class="text">The upper tail is useful for the AIQ analogy. Around IQ 150, a person is already extremely unusual in everyday life, but still not unique at world scale. Around IQ 190 to 200, the model reaches the edge of practical interpretation: in a reference population of about ten billion people, there may be only one person, or effectively none, above that score.</p>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="formula-row">
+              <div class="stack">
+                <h2>Formula</h2>
+                <p class="text">Let z be the number of standard deviations from the human mean. Positive z means above the mean, negative z means below it.</p>
+              </div>
+              <div class="formula-list">
+                <span class="formula iq">IQ = 100 + 15z</span>
+                <span class="formula iq">z = (IQ - 100) / 15</span>
+              </div>
+              <p class="note">This is a population-relative model. It says where a person lies inside a human distribution. It does not measure work output, speed, autonomy, cost, or tasks completed per second.</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="graph-panel" aria-label="Human IQ graph and calculator">
+              <div class="graph-head">
+                <div>
+                  <h2>Graph</h2>
+                  <p class="text">The curve shows the idealized human distribution used by the calculator. Move the slider to see how an IQ score maps to z, percentile, and the expected number of people above that score in the selected population.</p>
+                </div>
+                <p class="small">Change the reference population below.</p>
+              </div>
+              <div class="graph-body">
+                <div class="chart-wrap">
+                  <svg id="iqChart" viewBox="0 0 760 330" role="img" aria-label="Human IQ normal distribution graph"></svg>
+                </div>
+                <div class="stat-panel">
+                  <div class="stat"><b id="iqScoreStat">125 / 200</b><span>IQ score: position on the displayed IQ scale</span></div>
+                  <div class="stat"><b id="iqZStat">1.67</b><span>z: standard deviations from the human mean</span></div>
+                  <div class="stat"><b id="iqBelowStat">95.22%</b><span>population below this score</span></div>
+                  <div class="stat"><b id="iqAboveStat">478M</b><span>expected people above in the selected reference population</span></div>
+                </div>
+              </div>
+              <div class="graph-controls">
+                <div class="control">
+                  <label for="iqSlider">Human IQ score (0-200)</label>
+                  <input id="iqSlider" type="range" min="0" max="200" step="0.1" value="125">
+                </div>
+                <div class="control">
+                  <label for="populationInput">Reference population</label>
+                  <input id="populationInput" type="number" min="1" step="1000000" value="10000000000">
+                  <span class="control-help">Default: 10 billion. This only affects the expected count above the selected score.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="stack">
+              <h2>Examples</h2>
+              <p class="text">These examples show how the displayed IQ score maps to z and to an approximate world-scale reading with a ten-billion-person reference population.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Score</th>
+                      <th>z</th>
+                      <th>Reference comparison</th>
+                      <th>10B population reading</th>
+                      <th>Plain reading</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>0</td><td>-6.67</td><td>about 0% below</td><td>almost 10B above</td><td>Lower display edge; not a practical interpretation.</td></tr>
+                    <tr><td>50</td><td>-3.33</td><td>0.043% below</td><td>almost 10B above</td><td>Far below the human mean.</td></tr>
+                    <tr><td>85</td><td>-1.00</td><td>15.87% below</td><td>8.41B above</td><td>Below the human mean.</td></tr>
+                    <tr><td>100</td><td>0.00</td><td>50.00% below</td><td>5.00B above</td><td>Population midpoint.</td></tr>
+                    <tr><td>115</td><td>1.00</td><td>84.13% below</td><td>1.6B above</td><td>Above most people, still common at world scale.</td></tr>
+                    <tr><td>125</td><td>1.67</td><td>95.22% below</td><td>about 478M above</td><td>Strong score; roughly the upper few percent.</td></tr>
+                    <tr><td>130</td><td>2.00</td><td>97.72% below</td><td>about 228M above</td><td>Very high, but many people remain above it globally.</td></tr>
+                    <tr><td>145</td><td>3.00</td><td>99.87% below</td><td>13.5M above</td><td>Extreme in everyday settings.</td></tr>
+                    <tr><td>150</td><td>3.33</td><td>99.96% below</td><td>about 4.3M above</td><td>Very rare, but not unique at world scale.</td></tr>
+                    <tr><td>160</td><td>4.00</td><td>99.9968% below</td><td>317K above</td><td>Far upper tail.</td></tr>
+                    <tr><td>195.4</td><td>6.36</td><td>almost all below</td><td>about 1 above</td><td>About one person above in a 10B population model.</td></tr>
+                    <tr><td>200</td><td>6.67</td><td>almost all below</td><td>about 0.13 above</td><td>Conceptual edge of practical interpretation.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="note-row">
+              <p class="note">Human IQ is population-relative. It is not a direct factor scale for work output, speed, autonomy, or cost.</p>
+              <p class="note amber">Near IQ 200, population sampling and empirical norming become fragile. In this proposal, 200 is used as a useful horizon, not as a biological wall.</p>
+            </div>
+          </section>
+
+          <div class="pager">
+            <button data-step="-1">Previous</button>
+            <button data-step="1">Next</button>
+          </div>
+        </div>
+      </article>
+
+      <article id="aiq" class="page">
+        <div class="paper">
+          <section class="section">
+            <div class="page-head">
+              <p class="kicker">Human-Anchored AIQ</p>
+              <h1>A bounded score for orders of magnitude.</h1>
+              <p class="lede">AIQ keeps the familiar 0-200 reading range, but maps it to performance factors relative to a defined average-human baseline.</p>
+              <p class="text">The number no longer describes a position inside a human population. It describes orders of magnitude relative to a human reference point.</p>
+              <p class="text">This matters because "better than human" is not specific enough once systems are far beyond the baseline. A model that performs ten times the baseline, a hundred times the baseline, and a million times the baseline are all "superhuman", but they should not receive the same verbal label.</p>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="formula-row">
+              <div class="stack">
+                <h2>Formula</h2>
+                <p class="text">Let F be the performance factor relative to the defined average-human baseline. F = 1 means baseline human performance. F = 10 means one order of magnitude above baseline. F = 10^6 means one million times the baseline.</p>
+              </div>
+              <div class="formula-list">
+                <span class="formula">z = log10(F)</span>
+                <span class="formula">AIQ = 100 + 100z / (6 + |z|)</span>
+                <span class="formula">for F >= 1: AIQ = 100 + 100z / (z + 6)</span>
+              </div>
+              <p class="note">The value 6 is deliberate. Because z = 6 means F = 10^6, one-million-fold baseline performance maps to AIQ 150: the midpoint between the defined average-human baseline at 100 and the upper mathematical horizon at 200.</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="graph-panel" aria-label="AIQ graph and calculator">
+              <div class="graph-head">
+                <div>
+                  <h2>Graph</h2>
+                  <p class="text">The curve shows how the AIQ score maps to orders of magnitude above or below the human baseline. The x-axis is the AIQ score. The y-axis is z = log10(F), the number of orders of magnitude. The endpoints 0 and 200 are horizons, not finite measured values.</p>
+                </div>
+                <p class="small">This is a mapping, not a distribution.</p>
+              </div>
+              <div class="graph-body">
+                <div class="chart-wrap">
+                  <svg id="aiqChart" viewBox="0 0 760 330" role="img" aria-label="AIQ curve graph"></svg>
+                </div>
+                <div class="stat-panel">
+                  <div class="stat"><b id="aiqStat">125.00 / 200</b><span>AIQ score: position on the human-anchored AIQ scale</span></div>
+                  <div class="stat"><b id="aiqZStat">2</b><span>orders of magnitude: z = log10(F)</span></div>
+                  <div class="stat"><b id="factorStat">100x</b><span>F relative to the defined average-human baseline</span></div>
+                  <div class="stat"><b id="aiqReadingStat">hundredfold baseline</b><span>plain reading</span></div>
+                </div>
+              </div>
+              <div class="graph-controls">
+                <div class="control">
+                  <label for="aiqSlider">AIQ score (0-200)</label>
+                  <input id="aiqSlider" type="range" min="0" max="200" step="0.01" value="125">
+                </div>
+                <div class="control">
+                  <label for="factorInput">Performance factor F</label>
+                  <input id="factorInput" type="text" inputmode="decimal" value="100">
+                  <span class="control-help">Enter 10 for 10x, 1000000 for millionfold, 0 or infinity for horizons.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="stack">
+              <h2>Examples</h2>
+              <p class="text">These examples use the same score-first structure as the Human IQ table. The important difference is semantic: for AIQ, z means orders of magnitude in F, not standard deviations in a human population.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Score</th>
+                      <th>z</th>
+                      <th>Reference comparison</th>
+                      <th>Factor reading</th>
+                      <th>Plain reading</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>0</td><td>-infinity</td><td>F = 0</td><td>lower horizon</td><td>Included for mathematical completeness.</td></tr>
+                    <tr><td>50</td><td>-6.00</td><td>0.000001x baseline</td><td>far below baseline</td><td>One-millionth of the baseline.</td></tr>
+                    <tr><td>85.7</td><td>-1.00</td><td>0.1x baseline</td><td>below baseline</td><td>One tenth of the baseline.</td></tr>
+                    <tr><td>100</td><td>0.00</td><td>1x baseline</td><td>baseline</td><td>Average human baseline.</td></tr>
+                    <tr><td>114.3</td><td>1.00</td><td>10x baseline</td><td>one order above baseline</td><td>Ten times the defined baseline.</td></tr>
+                    <tr><td>125</td><td>2.00</td><td>100x baseline</td><td>hundredfold baseline</td><td>One hundred times the baseline.</td></tr>
+                    <tr><td>133.3</td><td>3.00</td><td>1,000x baseline</td><td>thousandfold baseline</td><td>One thousand times the baseline.</td></tr>
+                    <tr><td>140</td><td>4.00</td><td>10,000x baseline</td><td>ten-thousandfold baseline</td><td>Ten thousand times the baseline.</td></tr>
+                    <tr><td>145.5</td><td>5.00</td><td>100,000x baseline</td><td>hundred-thousandfold baseline</td><td>One hundred thousand times the baseline.</td></tr>
+                    <tr><td>150</td><td>6.00</td><td>1,000,000x baseline</td><td>millionfold baseline</td><td>Symbolic midpoint between 100 and 200.</td></tr>
+                    <tr><td>160</td><td>9.00</td><td>1,000,000,000x baseline</td><td>billionfold baseline</td><td>Large post-baseline factor.</td></tr>
+                    <tr><td>180</td><td>24.00</td><td>10^24x baseline</td><td>theoretical range</td><td>Far beyond ordinary practical comparison.</td></tr>
+                    <tr><td>190</td><td>54.00</td><td>10^54x baseline</td><td>near upper mathematical horizon</td><td>Very close to the asymptotic edge.</td></tr>
+                    <tr><td>200</td><td>infinity</td><td>F = infinity</td><td>upper mathematical horizon</td><td>Never reached by any finite F.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="stack">
+              <h2>What AIQ does not measure</h2>
+              <p class="text">AIQ is not a benchmark, not a psychometric test, and not a claim that intelligence is one-dimensional. It only translates a defined performance factor F into a readable score.</p>
+              <p class="text">F must be defined before AIQ is calculated. Depending on the context, F may refer to tasks per unit time, useful output at equal quality, autonomous work under equal supervision, cost-adjusted output, or benchmark performance at equal error rate.</p>
+              <p class="text">Do not mix speed, quality, cost, autonomy, and reliability into one AIQ value unless the measurement setup states exactly how they are combined.</p>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="note-row">
+              <p class="note">Define F first. Without a defined baseline and task boundary, AIQ is only decoration.</p>
+              <p class="note amber">The intended use case is above 100. Values below 100 are included to make the 0-200 scale mathematically complete.</p>
+            </div>
+          </section>
+
+          <div class="pager">
+            <button data-step="-1">Previous</button>
+            <button data-step="1">Next</button>
+          </div>
+        </div>
+      </article>
+
+      <article id="conclusion" class="page">
+        <div class="paper">
+          <section class="section">
+            <div class="page-head">
+              <p class="kicker">Conclusion</p>
+              <h1>A small proposal with a narrow purpose.</h1>
+              <p class="lede">Human-Anchored AIQ is not a benchmark or a test; it is a compact language for communicating very large AI-to-human performance factors.</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="conclusion-flow">
+              <div class="essay">
+                <p>Human-Anchored AIQ is not meant to replace benchmarks, psychometrics, safety evaluations, or detailed capability reports. It is meant to solve a smaller communication problem: how to talk about very large AI-to-human performance factors without losing the reader.</p>
+                <p>The proposal is intentionally modest. First define the baseline, task, quality threshold, cost boundary, autonomy level, and reliability requirement. Then calculate the performance factor F. AIQ only comes after that.</p>
+                <p>Once F is defined, AIQ gives that factor a readable position on a familiar range. AIQ 100 means the defined average-human baseline. AIQ 150 means one million times that baseline. AIQ 200 is the upper mathematical horizon as F tends to infinity.</p>
+                <p>The number is useful because "better than human" will eventually be too vague. A system can be human-level, ten times the baseline, a hundred times the baseline, or a million times the baseline. AIQ gives those differences a compact language.</p>
+              </div>
+              <div class="core-reading-card" aria-label="Core reading">
+                <h2>Core reading</h2>
+                <ul>
+                  <li>AIQ is a communication scale, not a benchmark.</li>
+                  <li>Define F first.</li>
+                  <li>AIQ 100 = defined average-human baseline.</li>
+                  <li>AIQ 125 = hundredfold baseline.</li>
+                  <li>AIQ 150 = one-million-fold baseline.</li>
+                  <li>AIQ 200 = upper mathematical horizon as F tends to infinity.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="section compact">
+            <div class="note-row">
+              <p class="note">Use AIQ only with a clearly stated F.</p>
+              <p class="note amber">This is a proposal, not a standard. The abbreviation AIQ is used here for Human-Anchored Artificial Intelligence Quotient.</p>
+            </div>
+          </section>
+
+          <div class="pager">
+            <button data-step="-1">Previous</button>
+            <button data-step="1">Next</button>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const navButtons = Array.from(document.querySelectorAll(".nav-button"));
+
+    function showPage(id) {
+      pages.forEach((page) => page.classList.toggle("active", page.id === id));
+      navButtons.forEach((button) => {
+        if (button.dataset.target === id) {
+          button.setAttribute("aria-current", "page");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
+      if (location.hash !== "#" + id) {
+        history.replaceState(null, "", "#" + id);
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.target));
+    });
+
+    document.querySelectorAll("[data-jump]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        showPage(link.dataset.jump);
+      });
+    });
+
+    document.querySelectorAll("[data-step]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const activeIndex = pages.findIndex((page) => page.classList.contains("active"));
+        const nextIndex = (activeIndex + Number(button.dataset.step) + pages.length) % pages.length;
+        showPage(pages[nextIndex].id);
+      });
+    });
+
+    function erf(x) {
+      const sign = x < 0 ? -1 : 1;
+      const ax = Math.abs(x);
+      const a1 = 0.254829592;
+      const a2 = -0.284496736;
+      const a3 = 1.421413741;
+      const a4 = -1.453152027;
+      const a5 = 1.061405429;
+      const p = 0.3275911;
+      const t = 1 / (1 + p * ax);
+      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
+      return sign * y;
+    }
+
+    function normalCdf(z) {
+      return 0.5 * (1 + erf(z / Math.SQRT2));
+    }
+
+    function formatPercent(value) {
+      if (value >= 99.9999) return value.toFixed(8) + "%";
+      if (value >= 99.99) return value.toFixed(4) + "%";
+      if (value <= 0.0001) return value.toFixed(8) + "%";
+      if (value <= 0.01) return value.toFixed(4) + "%";
+      return value.toFixed(2) + "%";
+    }
+
+    function formatCount(value) {
+      if (!Number.isFinite(value)) return "n/a";
+      if (value >= 1e9) return (value / 1e9).toFixed(value >= 10e9 ? 1 : 2).replace(/\.0+$/, "") + "B";
+      if (value >= 1e6) return (value / 1e6).toFixed(value >= 10e6 ? 1 : 2).replace(/\.0+$/, "") + "M";
+      if (value >= 1e3) return (value / 1e3).toFixed(value >= 10e3 ? 1 : 2).replace(/\.0+$/, "") + "K";
+      if (value >= 1) return value.toFixed(value >= 10 ? 0 : 2);
+      if (value > 0) return value.toExponential(2);
+      return "0";
+    }
+
+    const iqSlider = document.getElementById("iqSlider");
+    const populationInput = document.getElementById("populationInput");
+    const iqScoreStat = document.getElementById("iqScoreStat");
+    const iqZStat = document.getElementById("iqZStat");
+    const iqBelowStat = document.getElementById("iqBelowStat");
+    const iqAboveStat = document.getElementById("iqAboveStat");
+
+    function updateIQ(value) {
+      const iq = Math.min(200, Math.max(0, Number(value || 100)));
+      const z = (iq - 100) / 15;
+      const below = normalCdf(z);
+      const above = Math.max(0, 1 - below);
+      const population = Math.max(1, Number(populationInput.value || 10000000000));
+      iqSlider.value = iq;
+      iqScoreStat.textContent = iq.toFixed(iq % 1 === 0 ? 0 : 1) + " / 200";
+      iqZStat.textContent = z.toFixed(2);
+      iqBelowStat.textContent = formatPercent(below * 100);
+      iqAboveStat.textContent = formatCount(above * population);
+      drawIQChart(iq);
+    }
+
+    iqSlider.addEventListener("input", () => updateIQ(iqSlider.value));
+    populationInput.addEventListener("input", () => updateIQ(iqSlider.value));
+
+    function aiqFromZ(z) {
+      if (z === Infinity) return 200;
+      if (z === -Infinity) return 0;
+      return 100 + (100 * z) / (6 + Math.abs(z));
+    }
+
+    function zFromAIQ(aiq) {
+      if (aiq <= 0) return -Infinity;
+      if (aiq >= 200) return Infinity;
+      if (aiq >= 100) return (6 * (aiq - 100)) / (200 - aiq);
+      return (6 * (aiq - 100)) / aiq;
+    }
+
+    function zFromFactorInput(value) {
+      const raw = String(value).trim().toLowerCase();
+      if (!raw) return null;
+      if (raw === "infinity" || raw === "inf") return Infinity;
+      const factor = Number(raw);
+      if (!Number.isFinite(factor)) return null;
+      if (factor <= 0) return -Infinity;
+      return Math.log10(factor);
+    }
+
+    function formatZ(z) {
+      if (z === Infinity) return "infinity";
+      if (z === -Infinity) return "-infinity";
+      return z.toFixed(Math.abs(z % 1) < 0.0001 ? 0 : 1);
+    }
+
+    function factorInputValue(z) {
+      if (z === Infinity) return "infinity";
+      if (z === -Infinity) return "0";
+      const factor = Math.pow(10, z);
+      if (factor >= 1e12 || factor < 0.000001) return factor.toExponential(3);
+      return String(Number(factor.toPrecision(6)));
+    }
+
+    function formatFactor(z) {
+      if (z === Infinity) return "infinity";
+      if (z === -Infinity) return "0x";
+      if (z <= -30) return "near 0x";
+      if (z < 0) {
+        return Math.pow(10, z).toLocaleString("en-US", { maximumSignificantDigits: 4, maximumFractionDigits: 12 }) + "x";
+      }
+      if (Math.abs(z) < 6) {
+        const value = Math.pow(10, z);
+        return value.toLocaleString("en-US", { maximumSignificantDigits: 4 }) + "x";
+      }
+      if (Math.abs(z) < 12 && Math.abs(z % 1) < 0.0001) {
+        return Math.pow(10, z).toLocaleString("en-US") + "x";
+      }
+      return "10^" + z.toFixed(Math.abs(z % 1) < 0.0001 ? 0 : 1) + "x";
+    }
+
+    function aiqReading(aiq, z) {
+      if (aiq <= 0) return "lower horizon";
+      if (aiq >= 200) return "upper mathematical horizon";
+      if (aiq < 100) return "below baseline";
+      if (Math.abs(aiq - 100) < 0.01) return "defined average-human baseline";
+      if (Math.abs(aiq - 150) < 0.1) return "millionfold baseline";
+      if (Math.abs(z - 1) < 0.05) return "about one order above baseline";
+      if (Math.abs(z - 2) < 0.05) return "hundredfold baseline";
+      if (Math.abs(z - 3) < 0.05) return "thousandfold baseline";
+      if (Math.abs(z - 4) < 0.05) return "ten-thousandfold baseline";
+      if (Math.abs(z - 5) < 0.05) return "hundred-thousandfold baseline";
+      if (Math.abs(z - 9) < 0.05) return "billionfold baseline";
+      if (aiq >= 190) return "near upper mathematical horizon";
+      if (aiq >= 170) return "theoretical range";
+      if (z >= 1) return Math.round(z) === z ? `${z.toFixed(0)} orders above` : "post-baseline";
+      return "post-baseline";
+    }
+
+    const aiqSlider = document.getElementById("aiqSlider");
+    const factorInput = document.getElementById("factorInput");
+    const aiqStat = document.getElementById("aiqStat");
+    const aiqZStat = document.getElementById("aiqZStat");
+    const factorStat = document.getElementById("factorStat");
+    const aiqReadingStat = document.getElementById("aiqReadingStat");
+
+    function updateAIQFromScore(value, syncFactor = true) {
+      const aiq = Math.min(200, Math.max(0, Number(value || 100)));
+      const z = zFromAIQ(aiq);
+      aiqSlider.value = aiq;
+      if (syncFactor) factorInput.value = factorInputValue(z);
+      aiqStat.textContent = (aiq <= 0 || aiq >= 200 ? aiq.toFixed(0) : aiq.toFixed(2)) + " / 200";
+      aiqZStat.textContent = formatZ(z);
+      factorStat.textContent = formatFactor(z);
+      aiqReadingStat.textContent = aiqReading(aiq, z);
+      drawAIQChart(z, aiq);
+    }
+
+    aiqSlider.addEventListener("input", () => updateAIQFromScore(aiqSlider.value));
+    factorInput.addEventListener("input", () => {
+      const z = zFromFactorInput(factorInput.value);
+      if (z === null) return;
+      updateAIQFromScore(aiqFromZ(z), false);
+    });
+
+    function drawIQChart(selectedIQ) {
+      const svg = document.getElementById("iqChart");
+      const width = 760;
+      const height = 330;
+      const left = 66;
+      const right = 30;
+      const top = 24;
+      const bottom = 54;
+      const minIQ = 0;
+      const maxIQ = 200;
+      const maxY = 0.027;
+      const x = (iq) => left + ((iq - minIQ) / (maxIQ - minIQ)) * (width - left - right);
+      const y = (density) => top + ((maxY - density) / maxY) * (height - top - bottom);
+      const density = (iq) => {
+        const z = (iq - 100) / 15;
+        return Math.exp(-0.5 * z * z) / (15 * Math.sqrt(2 * Math.PI));
+      };
+      const points = [];
+      for (let iq = minIQ; iq <= maxIQ; iq += 1) {
+        points.push([x(iq), y(density(iq))]);
+      }
+      const path = points.map((point, index) => `${index ? "L" : "M"} ${point[0].toFixed(2)} ${point[1].toFixed(2)}`).join(" ");
+      const ticks = [0, 50, 85, 100, 115, 125, 145, 160, 200].map((iq) => `
+        <line x1="${x(iq)}" y1="${top}" x2="${x(iq)}" y2="${height - bottom}" stroke="#e1e7f0" stroke-width="1"></line>
+        <text x="${x(iq)}" y="${height - 24}" text-anchor="middle" fill="#4f5d70" font-size="13">${iq}</text>
+      `).join("");
+      const selectedX = x(selectedIQ);
+      svg.innerHTML = `
+        <rect width="${width}" height="${height}" fill="#ffffff"></rect>
+        ${ticks}
+        <line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" stroke="#9aa6b8" stroke-width="1.2"></line>
+        <line x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}" stroke="#9aa6b8" stroke-width="1.2"></line>
+        <path d="${path}" fill="none" stroke="#2357d6" stroke-width="4" stroke-linecap="round"></path>
+        <line x1="${selectedX}" y1="${top}" x2="${selectedX}" y2="${height - bottom}" stroke="#0f766e" stroke-width="2.2"></line>
+        <circle cx="${selectedX}" cy="${y(density(selectedIQ))}" r="6" fill="#0f766e"></circle>
+        <text x="${selectedX}" y="${Math.max(20, y(density(selectedIQ)) - 14)}" text-anchor="middle" fill="#171c2a" font-size="15" font-weight="800">${selectedIQ.toFixed(selectedIQ % 1 === 0 ? 0 : 1)}</text>
+        <text x="${(left + width - right) / 2}" y="${height - 9}" text-anchor="middle" fill="#4f5d70" font-size="13">IQ score</text>
+        <text x="20" y="${(top + height - bottom) / 2}" text-anchor="middle" fill="#4f5d70" font-size="13" transform="rotate(-90 20 ${(top + height - bottom) / 2})">relative population density</text>
+      `;
+    }
+
+    function drawAIQChart(selectedZ, selectedAIQ) {
+      const svg = document.getElementById("aiqChart");
+      const width = 760;
+      const height = 330;
+      const left = 72;
+      const right = 30;
+      const top = 24;
+      const bottom = 58;
+      const minScore = 0;
+      const maxScore = 200;
+      const minZ = -6;
+      const maxZ = 12;
+      const plotWidth = width - left - right;
+      const x = (score) => left + ((score - minScore) / (maxScore - minScore)) * plotWidth;
+      const y = (z) => top + ((maxZ - z) / (maxZ - minZ)) * (height - top - bottom);
+      const clampScoreForPoint = (score) => Math.min(199.5, Math.max(0.5, score));
+      const clampZForPlot = (z) => {
+        if (z === Infinity) return maxZ;
+        if (z === -Infinity) return minZ;
+        return Math.min(maxZ, Math.max(minZ, z));
+      };
+      const points = [];
+      for (let i = 0; i <= 300; i += 1) {
+        const score = minScore + ((maxScore - minScore) * i) / 300;
+        points.push([x(score), y(clampZForPlot(zFromAIQ(score)))]);
+      }
+      const path = points.map((point, index) => `${index ? "L" : "M"} ${point[0].toFixed(2)} ${point[1].toFixed(2)}`).join(" ");
+      const xTicks = [0, 50, 100, 125, 150, 175, 200].map((score) => `
+        <line x1="${x(score)}" y1="${top}" x2="${x(score)}" y2="${height - bottom}" stroke="#eef2f7" stroke-width="1"></line>
+        <text x="${x(score)}" y="${height - 29}" text-anchor="middle" fill="#4f5d70" font-size="11">${score}</text>
+      `).join("");
+      const yTicks = [-6, -3, 0, 1, 2, 3, 4, 5, 6, 9, 12].map((tick) => `
+        <line x1="${left}" y1="${y(tick)}" x2="${width - right}" y2="${y(tick)}" stroke="#e1e7f0" stroke-width="1"></line>
+        <text x="${left - 12}" y="${y(tick) + 4}" text-anchor="end" fill="#4f5d70" font-size="12">${tick}</text>
+      `).join("");
+      const selectedX = x(clampScoreForPoint(selectedAIQ));
+      const selectedA = Number.isFinite(selectedAIQ) ? selectedAIQ : aiqFromZ(selectedZ);
+      const selectedLabel = selectedA <= 0 || selectedA >= 200 ? selectedA.toFixed(0) : selectedA.toFixed(1);
+      const selectedPlotZ = clampZForPlot(selectedZ);
+      const selectedY = y(selectedPlotZ);
+      const selectedLabelX = Math.min(width - right - 30, Math.max(left + 30, selectedX));
+      const selectedLabelY = selectedPlotZ <= minZ ? selectedY - 18 : selectedPlotZ >= maxZ ? selectedY + 20 : Math.max(20, selectedY - 14);
+      const rangeNote = selectedZ < minZ ? "below visible z range" : selectedZ > maxZ ? "above visible z range" : "";
+      svg.innerHTML = `
+        <rect width="${width}" height="${height}" fill="#ffffff"></rect>
+        ${yTicks}
+        ${xTicks}
+        <line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" stroke="#9aa6b8" stroke-width="1.2"></line>
+        <line x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}" stroke="#9aa6b8" stroke-width="1.2"></line>
+        <path d="${path}" fill="none" stroke="#2357d6" stroke-width="4" stroke-linecap="round"></path>
+        <line x1="${selectedX}" y1="${top}" x2="${selectedX}" y2="${height - bottom}" stroke="#0f766e" stroke-width="2.2"></line>
+        <circle cx="${selectedX}" cy="${selectedY}" r="6" fill="#0f766e"></circle>
+        <text x="${selectedLabelX}" y="${selectedLabelY}" text-anchor="middle" fill="#171c2a" font-size="15" font-weight="800">${selectedLabel}</text>
+        ${rangeNote ? `<text x="${selectedLabelX}" y="${selectedLabelY + 15}" text-anchor="middle" fill="#4f5d70" font-size="11">${rangeNote}</text>` : ""}
+        <text x="22" y="${(top + height - bottom) / 2}" text-anchor="middle" fill="#4f5d70" font-size="13" transform="rotate(-90 22 ${(top + height - bottom) / 2})">orders of magnitude z = log10(F)</text>
+        <text x="${(left + width - right) / 2}" y="${height - 10}" text-anchor="middle" fill="#4f5d70" font-size="13">AIQ score</text>
+      `;
+    }
+
+    const initial = location.hash.replace("#", "");
+    if (pages.some((page) => page.id === initial)) {
+      showPage(initial);
+    }
+
+    updateIQ(125);
+    updateAIQFromScore(125);
+</script>
+</body>
+</html>
